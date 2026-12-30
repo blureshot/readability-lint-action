@@ -1,0 +1,41 @@
+name: "English readability lint"
+description: "Measure Flesch Reading Ease, Flesch-Kincaid Grade and sentence length in English prose."
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  path:
+    description: Input to validate relative to the workspace
+    required: true
+  min-ease:
+    description: "Expected min-ease, for example 60"
+    required: false
+    default: ""
+  max-grade:
+    description: "Expected max-grade, for example 10"
+    required: false
+    default: ""
+  max-words:
+    description: "Expected max-words, for example 25"
+    required: false
+    default: ""
+outputs:
+  errors:
+    description: Number of findings
+    value: ${{ steps.validate.outputs.errors }}
+runs:
+  using: composite
+  steps:
+    - id: validate
+      shell: bash
+      env:
+        FILE_PATH: ${{ inputs.path }}
+        MIN_EASE: ${{ inputs.min-ease }}
+        MAX_GRADE: ${{ inputs.max-grade }}
+        MAX_WORDS: ${{ inputs.max-words }}
+      run: |
+          flags=()
+          if [[ -n "$MIN_EASE" ]]; then flags+=("--min-ease=$MIN_EASE"); fi
+          if [[ -n "$MAX_GRADE" ]]; then flags+=("--max-grade=$MAX_GRADE"); fi
+          if [[ -n "$MAX_WORDS" ]]; then flags+=("--max-words=$MAX_WORDS"); fi
+          python3 "$GITHUB_ACTION_PATH/check.py" "${flags[@]}" -- "$FILE_PATH"
